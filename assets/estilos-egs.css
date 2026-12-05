@@ -3661,3 +3661,22 @@ html.lenis, html.lenis body { height: auto; }
   .part-cuerpo > div { padding: 0 1.1rem; }
   .part-campos { grid-template-columns: 1fr; }
 }
+
+/* ===== ENTRE PÁGINAS (5-dic-2026): al pasar de una página a otra, la barra queda quieta y el contenido
+   se funde y llega desde abajo, en vez del corte en blanco. Chrome, Edge y Safari lo hacen solos en la
+   navegación del mismo sitio; donde no hay soporte, todo sigue como siempre. */
+@view-transition { navigation: auto; }
+nav.egs-nav { view-transition-name: egs-nav; }
+::view-transition-old(root) { animation: egs-vt-sale 0.2s cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: egs-vt-entra 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+::view-transition-group(egs-nav) { animation-duration: 0.35s; }
+@keyframes egs-vt-sale { to { opacity: 0; } }
+@keyframes egs-vt-entra { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ===== Lo que dibuja el navegador también es de la casa: barra de scroll, cursor de texto y casillas */
+:root { scrollbar-color: rgba(107, 26, 43, 0.42) transparent; accent-color: var(--c-vino); }
+body.en-noche { scrollbar-color: rgba(250, 248, 245, 0.28) transparent; }
+input, textarea { caret-color: var(--c-vino); }

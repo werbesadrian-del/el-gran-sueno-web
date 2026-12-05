@@ -292,6 +292,40 @@
  }
  @media (prefers-reduced-motion: reduce) { .puerta, .portada-bajar { animation: none; opacity: 1; transform: none; } .portada-bajar { transform: translateX(-50%); } }
 
+ /* EL RELATO SE CUENTA SOLO (assets/relato-solo.js): el control queda donde estaba «Deslizá», del mismo vidrio
+ que las puertas. Pausar o seguir, y saltar a la invitación. La línea de abajo es cuánto del relato pasó. */
+ body.relato-solo .portada-bajar { display: none; }
+ .relato-control {
+ position: fixed; z-index: 60; left: 50%; bottom: calc(0.85rem + env(safe-area-inset-bottom));
+ display: flex; align-items: center; padding: 4px; border-radius: 999px; overflow: hidden;
+ background: rgba(13, 10, 11, 0.58); border: 1px solid rgba(250, 248, 245, 0.18);
+ backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+ box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+ opacity: 0; transform: translate(-50%, 10px); pointer-events: none;
+ transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+ }
+ .relato-control.ver { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+ .relato-control button {
+ display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1.05rem; border: 0; border-radius: 999px;
+ background: transparent; color: #FAF8F5; cursor: pointer; white-space: nowrap;
+ font-family: var(--f-texto); font-size: 0.82rem; font-weight: 500; letter-spacing: 0.03em;
+ transition: background 0.2s ease, color 0.2s ease;
+ }
+ .relato-control button:hover { background: rgba(250, 248, 245, 0.1); }
+ .relato-control button:focus-visible { outline: 2px solid #74ACDF; outline-offset: -2px; }
+ .relato-control .rc-saltar { color: rgba(250, 248, 245, 0.72); }
+ .relato-control .rc-saltar:hover { color: #FAF8F5; }
+ .relato-control svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+ .relato-control svg .lleno { fill: currentColor; stroke-width: 1.2; }
+ .relato-control.pausado .rc-play { color: #74ACDF; }
+ .rc-sep { width: 1px; height: 18px; background: rgba(250, 248, 245, 0.2); }
+ .rc-linea { position: absolute; left: 14px; right: 14px; bottom: 3px; height: 2px; border-radius: 2px; background: rgba(250, 248, 245, 0.1); }
+ .rc-linea::after {
+ content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(116, 172, 223, 0.85);
+ transform-origin: left center; transform: scaleX(var(--avance, 0));
+ }
+ @media (max-width: 420px) { .rc-largo { display: none; } .relato-control button { padding: 0 0.9rem; } }
+
 
  /* PROPUESTA MINIMALISTA (24-nov-2026): qué es apenas se entra, una puerta principal, letra más grande
  y oscura, un solo clima claro después del relato, tarjetas blancas redondas y caminos apilados en el celular. */
@@ -682,6 +716,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script type="module" src="assets/home-scroll.js"></script>
+<script type="module" src="assets/relato-solo.js"></script>
 <script>
 // Solo en la home: al entrar, "El Gran Sueño" grande y centrado en la barra;
 // al scrollear, se desvanece y aparece el logo normal del menú.

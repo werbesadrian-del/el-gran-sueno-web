@@ -584,6 +584,17 @@ function iniciar() {
   }
   cuadro();
 
+  // Para el relato que corre solo (assets/relato-solo.js): cuántas palabras tiene cada escena y en qué punto
+  // del scroll cae un momento t de la línea de tiempo (0 a 1 la portada; la escena i va de i + 1 a i + 2).
+  window.__egsCine = {
+    escenas: secciones.map((s) => (s.textContent || '').trim().split(/\s+/).filter(Boolean).length),
+    fin: () => peli.offsetTop + peli.offsetHeight - 2 * window.innerHeight,
+    yDe: (t) => {
+      const inicio = peli.offsetTop, fin = inicio + peli.offsetHeight - 2 * window.innerHeight;
+      return t <= 1 ? t * inicio : inicio + Math.min(1, (t - 1) / ESC) * (fin - inicio);
+    }
+  };
+
   let anchoPrevio = window.innerWidth;
   window.addEventListener('resize', () => {
     tamano(); medirPuertas();
