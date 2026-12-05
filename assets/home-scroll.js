@@ -49,6 +49,9 @@ function iniciar() {
   // Todo lo que viene después del relato queda oculto hasta el corte (si no, asoma por debajo de la película)
   const despues = [];
   for (let n = siguiente; n; n = n.nextElementSibling) if (n.matches('section, footer')) despues.push(n);
+  // Las secciones van dentro de <main> y el pie quedó afuera (5-dic-2026): el pie también espera al corte
+  const pie = document.querySelector('body > footer');
+  if (pie && !despues.includes(pie)) despues.push(pie);
   const medir = () => {
     peli.style.height = ((ESC * LARGO + 2) * window.innerHeight) + 'px';
     // La sección que sigue sube por encima de la luz que inundó la pantalla: sin escenario vacío entre medio
@@ -60,8 +63,18 @@ function iniciar() {
   // ---------- Render ----------
   let movil = window.innerWidth < 700;
   const PR = Math.min(window.devicePixelRatio || 1, movil ? 1.4 : 1.6);
+  // Calidad que se adapta al aparato (5-dic-2026). Donde la película va fluida no cambia nada. En un celular que
+  // no llega, la resolución del 3D baja de a un escalón (nunca vuelve a subir) para que vaya suave y no a los
+  // saltos. Sin placa de video (el navegador dibuja con el procesador) arranca en el escalón más liviano.
+  const NIVELES = [PR].concat((movil ? [1.1, 0.85, 0.7] : [1.25, 1.0, 0.8]).filter((x) => x < PR - 0.05));
+  let sinPlaca = false;
+  try {
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    sinPlaca = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+  } catch (e) { sinPlaca = false; }
+  let nivel = sinPlaca ? NIVELES.length - 1 : 0;
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false, powerPreference: 'high-performance', stencil: false, depth: true });
-  renderer.setPixelRatio(PR);
+  renderer.setPixelRatio(NIVELES[nivel]);
   renderer.setClearColor(0x000000, 1);
   const escena = new THREE.Scene();
   const camara = new THREE.PerspectiveCamera(35, 1, 0.1, 400);
@@ -166,7 +179,7 @@ function iniciar() {
   const estrellas = new THREE.Points(ge, new THREE.PointsMaterial({ color: 0xFAF8F5, size: movil ? 1.3 : 1.5, sizeAttenuation: false, transparent: true, opacity: 0.55, depthWrite: false }));
   escena.add(estrellas);
 
-  const uComunes = { uPR: { value: PR }, uTiempo: { value: 0 } };
+  const uComunes = { uPR: { value: NIVELES[nivel] }, uTiempo: { value: 0 } };
   const puntoLuz = (tam) => new THREE.ShaderMaterial({
     uniforms: Object.assign({ uA: { value: 0 }, uTam: { value: tam } }, uComunes),
     vertexShader: 'uniform float uPR, uA, uTiempo, uTam; varying float vA; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vA = uA*(0.88+0.12*sin(uTiempo*2.4)); gl_PointSize = uTam*uPR/(-mv.z); gl_Position = projectionMatrix*mv; }',
@@ -236,10 +249,10 @@ function iniciar() {
   const matHalo = puntoLuz(TAM_HALO);
   const halo = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3)), matHalo);
   escena.add(halo);
-  const compositor = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: Math.min(movil ? 2 : 4, renderer.capabilities.maxSamples || 0) });   // bordes suaves
+  const compositor = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: sinPlaca ? 0 : Math.min(movil ? 2 : 4, renderer.capabilities.maxSamples || 0) });   // bordes suaves
   compositor.addPass(new RenderPass(escena, camara));
   const rayos = new GodRaysEffect(camara, fuente, {
-    density: 0.97, decay: 0.94, weight: 0.32, exposure: 0.42, samples: movil ? 48 : 72,
+    density: 0.97, decay: 0.94, weight: 0.32, exposure: 0.42, samples: sinPlaca ? 24 : (movil ? 48 : 72),
     clampMax: 1.0, resolutionScale: movil ? 0.5 : 0.6, blur: true
   });
   compositor.addPass(new EffectPass(camara, rayos));
@@ -480,11 +493,47 @@ function iniciar() {
   const vLugar = new THREE.Vector3(), vJer = new THREE.Vector3(), vRot = new THREE.Vector3(), vCam = new THREE.Vector3();
   const reloj = new THREE.Clock();
   let lugarFijo = false, activo = true, fovPrevio = 35, mostrado = null;
-  function cuadro() {
+
+  // Dónde está la película: se mide cuando algo cambia de tamaño, no en cada cuadro (5-dic-2026). Leerlo en cada
+  // cuadro obligaba al navegador a recalcular el diseño de toda la página después de los cambios de estilo.
+  let pTop = peli.offsetTop, pAlto = peli.offsetHeight;
+  const medirPeli = () => { pTop = peli.offsetTop; pAlto = peli.offsetHeight; };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(medirPeli); ro.observe(document.body); ro.observe(peli); }
+  window.addEventListener('resize', medirPeli);
+
+  // Vigía de fluidez (5-dic-2026): mira el ritmo real de los cuadros. Si en 45 cuadros 12 o más tardan más de 24 ms
+  // (por debajo de unos 40 por segundo), baja la resolución y se fija si los cuadros mejoraron. Prueba hasta dos
+  // escalones (los cuadros van al compás de la pantalla y uno solo a veces no alcanza para que se note). Si no mejoró,
+  // el freno no era el 3D (una pantalla limitada a 30, como el modo de ahorro del iPhone, o el procesador ocupado en
+  // otra cosa): vuelve a donde estaba y deja de vigilar. Nunca sube por encima de lo que había.
+  let previo = 0, calma = 90, ventana = [], antes = 0, desde = nivel, vigilando = !sinPlaca && NIVELES.length > 1;
+  const mediana = (a) => a.slice().sort((x, z) => x - z)[a.length >> 1];
+  function ponerNivel(n) { nivel = n; renderer.setPixelRatio(NIVELES[n]); uComunes.uPR.value = NIVELES[n]; tamano(); }
+  function vigilar(dt) {
+    if (!vigilando) return;
+    if (calma > 0) { calma--; return; }   // el arranque (texturas, letras) y lo recién cambiado no cuentan
+    if (dt >= 100) return;                 // una pausa del sistema o la pestaña escondida
+    ventana.push(dt);
+    if (ventana.length < 45) return;
+    const m = mediana(ventana), lentos = ventana.filter((d) => d > 24).length;
+    ventana = [];
+    if (nivel > desde) {
+      if (m <= antes * 0.85) desde = nivel;                                                                   // mejoró: queda
+      else if (nivel - desde < 2 && nivel < NIVELES.length - 1) { ponerNivel(nivel + 1); calma = 30; return; }  // uno más
+      else { ponerNivel(desde); vigilando = false; return; }                                                   // no era el 3D
+    }
+    if (lentos >= 12 && nivel < NIVELES.length - 1) { antes = m; desde = nivel; ponerNivel(nivel + 1); calma = 30; }
+  }
+
+  function cuadro(ahora) {
     requestAnimationFrame(cuadro);
-    if (document.hidden) return;
+    if (document.hidden) { previo = 0; return; }
+    ahora = ahora || performance.now();
+    if (sinPlaca && previo && ahora - previo < 30) return;   // sin placa de video alcanzan 30 cuadros por segundo
+    const dt = previo ? Math.min(100, ahora - previo) : 16.667;
+    previo = ahora;
     const y = window.scrollY, vh = window.innerHeight;
-    const inicio = peli.offsetTop, fin = inicio + peli.offsetHeight - 2 * vh;
+    const inicio = pTop, fin = inicio + pAlto - 2 * vh;
     const meta = y < inicio ? (y / Math.max(1, inicio)) / DUR : (1 + Math.min(1, (y - inicio) / Math.max(1, fin - inicio)) * ESC) / DUR;
     abrirPuertas(y, vh);
     // Al terminar el relato: corte a la sección siguiente, que ya estaba en su lugar
@@ -504,7 +553,9 @@ function iniciar() {
       rotulos.forEach((r) => { r.el.style.visibility = activo ? 'visible' : 'hidden'; });
     }
     if (!activo) return;
-    avance += (meta - avance) * 0.085;
+    // La cámara acompaña igual a cualquier ritmo de pantalla: a 60 cuadros es lo de siempre (0,085 por cuadro);
+    // antes, en una pantalla de 120 Hz iba el doble de rápido y en un aparato lento, el doble de lento.
+    avance += (meta - avance) * (1 - Math.pow(1 - 0.085, dt / 16.667));
     if (Math.abs(meta - avance) < 0.00003) avance = meta;
     tl.progress(Math.min(1, avance));
 
@@ -581,12 +632,14 @@ function iniciar() {
       escenario.style.transform = 'translateY(' + (-S.salto * 85).toFixed(2) + 'vh)';
     } else if (canvas.style.transform) { canvas.style.transform = ''; escenario.style.transform = ''; }
     compositor.render();
+    vigilar(dt);
   }
   cuadro();
 
   // Para el relato que corre solo (assets/relato-solo.js): cuántas palabras tiene cada escena y en qué punto
   // del scroll cae un momento t de la línea de tiempo (0 a 1 la portada; la escena i va de i + 1 a i + 2).
   window.__egsCine = {
+    calidad: () => ({ nivel, resolucion: NIVELES[nivel], escalones: NIVELES, sinPlaca, vigilando }),   // para revisar el vigía
     escenas: secciones.map((s) => (s.textContent || '').trim().split(/\s+/).filter(Boolean).length),
     fin: () => peli.offsetTop + peli.offsetHeight - 2 * window.innerHeight,
     yDe: (t) => {

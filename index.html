@@ -129,6 +129,7 @@
  queda fija detrás; la portada y el relato pasan por encima, la cámara viaja con el scroll y
  al final la luz del cielo inunda la pantalla y se vuelve el hueso de la sección siguiente.
  Sin WebGL, sin JS o con movimiento reducido, la página se ve como siempre. */
+ main.home-main { position: static; z-index: auto; }
  .cine-tierra, .cine-alba { display: none; }
  body.cine-on .cine-tierra { display: block; position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; background: #06070A; }
  body.cine-on .cine-alba { display: block; position: fixed; inset: 0; z-index: 6; pointer-events: none; background: #FAF8F5; opacity: 0; }
@@ -434,6 +435,9 @@
 <canvas class="cine-tierra" aria-hidden="true"></canvas>
 <div class="cine-alba" aria-hidden="true"></div>
 
+<!-- La zona principal para lectores de pantalla (5-dic-2026). Sin posición propia: no arma una capa
+     nueva y la película sigue tapando y destapando como antes. -->
+<main class="home-main">
 <!-- 1. HERO ARRIBA (montañas) -->
 <section class="st st-img st-hero-top mv-zoom-slow">
  <img class="foto-img" src="assets/fotos/r1.webp" width="1536" height="490" alt="Montañas al amanecer" loading="lazy" decoding="async">
@@ -594,6 +598,7 @@
  <p class="idx-col-sub">Hermanos mayores en el camino.</p>
  <div class="idx-col-list" id="idx-ultimos-huellas"></div>
  <a href="/huellas-de-fe" class="idx-col-mas">Ver todas las Huellas</a></div></div></div></section>
+</main>
 
 <footer class="egs-footer">
  <div class="footer-divider" aria-hidden="true"></div>
