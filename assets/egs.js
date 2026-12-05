@@ -89,7 +89,7 @@ window.egsAvisarNetlify = function (formName, campos) {
   var MENU = `
 <div class="nav-overlay" id="navOverlay" aria-hidden="true" role="dialog" aria-label="Menú principal">
   <div class="nav-overlay-header">
-    <a href="/index.html" class="nav-overlay-brand">El Gran <span>Sueño</span></a>
+    <a href="/" class="nav-overlay-brand">El Gran <span>Sueño</span></a>
     <button id="navOverlayClose" class="nav-overlay-close" aria-label="Cerrar menú">
       <span>Cerrar</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -100,32 +100,32 @@ window.egsAvisarNetlify = function (formName, campos) {
       <div class="nav-col">
         <span class="nav-col-eyebrow">Empezar</span>
         <ul>
-          <li><a href="/index.html">Inicio</a></li>
-          <li><a href="/nosotros.html">Cómo nació</a></li>
-          <li><a href="/manifiesto.html">Manifiesto</a></li>
+          <li><a href="/">Inicio</a></li>
+          <li><a href="/nosotros">Cómo nació</a></li>
+          <li><a href="/manifiesto">Manifiesto</a></li>
         </ul>
       </div>
       <div class="nav-col">
         <span class="nav-col-eyebrow">Encontrar tu lugar</span>
         <ul>
-          <li><a href="/quiero-ser-parte.html">Encontrar mi lugar</a></li>
-          <li class="nav-featured"><a href="/mentoria.html"><span class="nav-featured-main">Una sesión con Adrián<i class="nav-featured-dot" aria-hidden="true"></i></span><span class="nav-featured-tag">Reservar una sesión</span></a></li>
-          <li><a href="/quiero-acompanar.html">Ser acompañante</a></li>
-          <li><a href="/colaborar.html">Sostener el sueño</a></li>
+          <li><a href="/quiero-ser-parte">Encontrar mi lugar</a></li>
+          <li class="nav-featured"><a href="/mentoria"><span class="nav-featured-main">Una sesión con Adrián<i class="nav-featured-dot" aria-hidden="true"></i></span><span class="nav-featured-tag">Reservar una sesión</span></a></li>
+          <li><a href="/quiero-acompanar">Ser acompañante</a></li>
+          <li><a href="/colaborar">Sostener el sueño</a></li>
         </ul>
       </div>
       <div class="nav-col">
         <span class="nav-col-eyebrow">Comunidad</span>
         <ul>
-          <li><a href="/historias.html">Historias</a></li>
-          <li><a href="/compartir-historia.html">Compartir mi historia</a></li>
+          <li><a href="/historias">Historias</a></li>
+          <li><a href="/compartir-historia">Compartir mi historia</a></li>
         </ul>
       </div>
       <div class="nav-col">
         <span class="nav-col-eyebrow">Formación</span>
         <ul>
-          <li><a href="/blog.html">Escritos</a></li>
-          <li><a href="/huellas-de-fe.html">Huellas de Fe</a></li>
+          <li><a href="/blog">Escritos</a></li>
+          <li><a href="/huellas-de-fe">Huellas de Fe</a></li>
         </ul>
       </div>
     </nav>
@@ -405,10 +405,13 @@ window.egsAvisarNetlify = function (formName, campos) {
   });
 
   // Marcar la página actual como "current"
-  const path = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  // Las direcciones van sin .html (5-dic-2026): /mentoria y /mentoria.html cuentan como la misma página.
+  const pagina = p => (p.split('#')[0].split('?')[0].split('/').pop() || 'index').toLowerCase().replace(/\.html$/, '');
+  const path = pagina(location.pathname);
   overlay.querySelectorAll('a[href]').forEach(a => {
-    const href = (a.getAttribute('href') || '').split('/').pop().toLowerCase();
-    if (href === path) a.classList.add('current');
+    const crudo = a.getAttribute('href') || '';
+    if (crudo.charAt(0) === '#') return;
+    if (pagina(crudo) === path) a.classList.add('current');
   });
 })();
 
@@ -533,7 +536,7 @@ window.egsAvisarNetlify = function (formName, campos) {
   function enlace() {
     var p = document.createElement('p');
     p.className = 'form-privacidad';
-    p.innerHTML = '<a href="/privacidad.html">Privacidad</a>';
+    p.innerHTML = '<a href="/privacidad">Privacidad</a>';
     return p;
   }
   function despues(el) {

@@ -14,3 +14,38 @@
 /escuela-individual                /en-camino                       302!
 /registrar-institucion.html        /en-camino                       302!
 /registrar-institucion             /en-camino                       302!
+
+# ---- build.js: cada página .html va a su dirección limpia ----
+/blog.html  /blog  301!
+/colaborar.html  /colaborar  301!
+/compartir-historia.html  /compartir-historia  301!
+/cookies.html  /cookies  301!
+/escrito-caracter-antes-que-plataforma.html  /escrito-caracter-antes-que-plataforma  301!
+/escrito-comunidad-forma-humana.html  /escrito-comunidad-forma-humana  301!
+/escrito-dones-para-servicio.html  /escrito-dones-para-servicio  301!
+/escrito-gran-comision-forma-vivir.html  /escrito-gran-comision-forma-vivir  301!
+/escrito-identidad-dios-ya-dijo.html  /escrito-identidad-dios-ya-dijo  301!
+/escrito-proposito-fidelidad.html  /escrito-proposito-fidelidad  301!
+/escrito-reino-modo-vivir.html  /escrito-reino-modo-vivir  301!
+/escrito-santificacion-comunidad.html  /escrito-santificacion-comunidad  301!
+/escrito-servicio-invisible.html  /escrito-servicio-invisible  301!
+/historia-individual.html  /historia-individual  301!
+/historias.html  /historias  301!
+/huella-amy-carmichael.html  /huella-amy-carmichael  301!
+/huella-charles-spurgeon.html  /huella-charles-spurgeon  301!
+/huella-corrie-ten-boom.html  /huella-corrie-ten-boom  301!
+/huella-dietrich-bonhoeffer.html  /huella-dietrich-bonhoeffer  301!
+/huella-george-muller.html  /huella-george-muller  301!
+/huella-hudson-taylor.html  /huella-hudson-taylor  301!
+/huella-jim-elliot.html  /huella-jim-elliot  301!
+/huella-madre-teresa.html  /huella-madre-teresa  301!
+/huellas-de-fe.html  /huellas-de-fe  301!
+/manifiesto.html  /manifiesto  301!
+/mentoria.html  /mentoria  301!
+/nosotros.html  /nosotros  301!
+/privacidad.html  /privacidad  301!
+/quiero-acompanar.html  /quiero-acompanar  301!
+/quiero-ser-parte.html  /quiero-ser-parte  301!
+/solicitud-acompanante.html  /solicitud-acompanante  301!
+/terminos.html  /terminos  301!
+# ---- fin build.js ----

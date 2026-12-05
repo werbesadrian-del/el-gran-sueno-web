@@ -10,6 +10,15 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# Encabezados de seguridad para todo el sitio (5-dic-2026, Screaming Frog). Content-Security-Policy no va:
+# con Clarity, Cloudflare, Supabase, YouTube y las fuentes de Google es fácil romper algo sin darse cuenta.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
 # Caché estable para las imágenes de previsualización (Open Graph): la imagen se genera
 # idéntica en cada build, así que Facebook/WhatsApp la pueden guardar sin re-validar a cada rato.
 [[headers]]

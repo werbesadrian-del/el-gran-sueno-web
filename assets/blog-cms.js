@@ -56,6 +56,6 @@ window.EGS_HUELLAS_READY = egsCargarColeccion('content/huellas.json', function (
     slug: p.slug, nombre: p.nombre,
     meta: p.meta || '', frase: p.frase || '',
     fecha: p.fecha, destacado: !!p.destacado, esHuella: true,
-    link: 'huella/' + p.slug + '.html'
+    link: '/huella/' + p.slug
   };
 }, 'EGS_HUELLAS', ['huellasRender', 'egsRenderHomeIndex']);

@@ -60,7 +60,7 @@ var HEAD_COMUN = `
 function nav(volverHref, volverTxt) {
   return `<nav class="egs-nav" id="navbar"><div class="nav-left">
   <button class="nav-menu-btn" id="navMenuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="navOverlay"><span></span><span></span><span></span></button>
-  <a href="/index.html" class="nav-logo">El Gran <span>Sueño</span></a></div>
+  <a href="/" class="nav-logo">El Gran <span>Sueño</span></a></div>
   <a href="${volverHref}" class="nav-cta">${volverTxt}</a></nav>
 <div id="egs-nav-mount"></div>`;
 }
@@ -75,7 +75,7 @@ var FOOTER = `<footer class="egs-footer">
     <a href="mailto:adrian@elgransueno.org" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
   </div>
   <p class="footer-meta">Personas de distintos lugares, caminando juntos en la Gran Comisión <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-2px;opacity:.85;margin:0 .1em" role="img" aria-label="El mundo"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"/></svg> © El Gran Sueño</p>
-  <p class="footer-legal"><a href="/privacidad.html">Privacidad</a><a href="/cookies.html">Cookies</a><a href="/terminos.html">Términos</a></p>
+  <p class="footer-legal"><a href="/privacidad">Privacidad</a><a href="/cookies">Cookies</a><a href="/terminos">Términos</a></p>
 </footer>
 <script src="/assets/egs.js"></script>`;
 
@@ -134,7 +134,7 @@ function avisoVideo(p) {
   var dur = durTexto(p.videoDuracion);
   var id = esc(p.video), reloj = durReloj(p.videoDuracion);
   return '<a class="art-video-aviso" href="#video"' + ocultoHasta(p) + (dur ? ' aria-label="¿Preferís escucharlo? Mirá la charla en video, ' + dur + '"' : '') + '>' +
-    '<span class="art-video-aviso-mini"><img src="https://i.ytimg.com/vi/' + id + '/mqdefault.jpg" alt="" width="320" height="180">' +
+    '<span class="art-video-aviso-mini"><img src="https://i.ytimg.com/vi/' + id + '/mqdefault.jpg" alt="' + esc(altVideo(p)) + '" width="320" height="180">' +
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>' +
     (reloj ? '<span class="art-video-aviso-dur" aria-hidden="true">' + reloj + '</span>' : '') + '</span>' +
     '<span class="art-video-aviso-txt"><span>¿Preferís escucharlo?</span><span>Mirá la charla en video</span></span></a>';
@@ -144,13 +144,15 @@ function durReloj(iso) {
   var h = +(m[1] || 0), min = +(m[2] || 0), s = +(m[3] || 0), dos = function (n) { return (n < 10 ? '0' : '') + n; };
   return h ? h + ':' + dos(min) + ':' + dos(s) : min + ':' + dos(s);
 }
+// Texto alternativo de la portada del video (5-dic-2026): la nombra para Google Imágenes y para quien no ve la foto.
+function altVideo(p) { return 'Portada del video ' + (p.videoTitulo || p.titulo); }
 function bloqueVideo(p) {
   if (!p.video) return '';
   var id = esc(p.video), dur = durTexto(p.videoDuracion);
   return `<section class="art-video" id="video"${ocultoHasta(p)} aria-label="Video de la charla">
 <p class="art-video-titulo">La charla de la que nació este escrito</p>
 <button class="art-video-play" type="button" data-video="${id}" aria-label="Ver el video${p.videoTitulo ? ': ' + esc(p.videoTitulo) : ''}">
-<img src="https://i.ytimg.com/vi/${id}/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'">
+<img src="https://i.ytimg.com/vi/${id}/maxresdefault.jpg" alt="${esc(altVideo(p))}" loading="lazy" width="1280" height="720" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'">
 <span class="art-video-boton" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
 </button>
 <p class="art-video-pie"><span>Mirá la charla completa</span>${dur ? '<span>' + dur + '</span>' : ''}</p>
@@ -170,7 +172,7 @@ function bloqueInvitacion() {
   return `<section class="art-cta-invita"><div class="art-cta-invita-inner">
 <span class="invita-titulo">¿Algo de esto te resonó?</span>
 <p>Quizás es algo que estás viviendo. Quizás te quedaron dudas, preguntas. O quizás ves las cosas un poco diferente y querés compartirlo, ponerlo en palabras, aclararlo. Me encantaría charlar con vos.</p>
-<a class="art-cta-boton" href="/mentoria.html">Quiero una sesión con Adrián</a>
+<a class="art-cta-boton" href="/mentoria">Quiero una sesión con Adrián</a>
 </div></section>`;
 }
 
@@ -211,7 +213,7 @@ function paginaEscrito(p) {
   // 21-nov-2026: con imagen, autor con página y logo, como lo pide Google para mostrar el artículo con foto;
   // y la miga de pan (Inicio > Escritos > escrito) para que el resultado muestre de qué sección es.
   var ld = jsonLd({ '@context':'https://schema.org', '@type':'Article', headline:p.titulo, description:desc, image:[ogImagen(p, 'blog')],
-    datePublished:p.fecha, dateModified:p.actualizado || p.fecha, author:{'@type':'Person',name:'Adrián',url:SITE + '/nosotros.html'},
+    datePublished:p.fecha, dateModified:p.actualizado || p.fecha, author:{'@type':'Person',name:'Adrián',url:SITE + '/nosotros'},
     publisher:{'@type':'Organization',name:'El Gran Sueño',url:SITE + '/',logo:{'@type':'ImageObject',url:SITE + '/assets/icon-512.png'}},
     mainEntityOfPage:url, articleSection:pilarLabel, inLanguage:'es', video:videoLd(p, desc) }) +
     jsonLd({ '@context':'https://schema.org', '@type':'BreadcrumbList', itemListElement:[
@@ -222,7 +224,7 @@ function paginaEscrito(p) {
   if (p.lectura) meta.push('<span>' + esc(p.lectura) + '</span>');
   if (p.fecha) meta.push('<span>' + fmtFecha(p.fecha) + '</span>');
   return `<!DOCTYPE html><html lang="es"><head>
-<title>${esc(p.titulo)} | El Gran Sueño</title>
+<title>${esc(p.titulo)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(p.titulo)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="El Gran Sueño"><meta property="og:locale" content="es_ES">
@@ -265,7 +267,7 @@ function paginaHuella(p) {
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(p.nombre)}, Huella de Fe">${ogImageMetas(p, 'huella')}${HEAD_COMUN}
 <style>.huella-frase-hero{font-family:var(--f-voz); font-size-adjust: var(--f-voz-ajuste, none); font-variation-settings: var(--f-voz-var, normal);font-style:italic;font-size:clamp(1.3rem,2.8vw,1.9rem);color:rgba(250,248,245,0.9);line-height:1.5;max-width:40rem;margin:1.8rem auto 0}</style>
 ${ld}</head><body class="modo-limpio">
-${nav('/huellas-de-fe.html', 'Huellas')}
+${nav('/huellas-de-fe', 'Huellas')}
 <main>
 <header class="page-header art-hero">
   <div class="art-meta"><span class="art-pilar">Huella de Fe</span>${p.meta ? '<div class="art-meta-datos"><span>' + esc(p.meta) + '</span></div>' : ''}</div>
@@ -300,13 +302,26 @@ huellas.forEach(function (p) { if (!p.slug) return; fs.writeFileSync(path.join('
 var EXCLUIR = new Set(['index.html','404.html','googled24ec9b747ece530.html','articulo.html','huella.html','gracias.html','en-camino.html','escuelas.html','escuela-individual.html','registrar-institucion.html']);
 var raiz = fs.readdirSync('.').filter(function (f) { return f.endsWith('.html') && !EXCLUIR.has(f); });
 var urls = [{ loc: '/', prio: '1.0' }];
-raiz.forEach(function (f) { urls.push({ loc: '/' + f, prio: '0.7' }); });
+raiz.forEach(function (f) { urls.push({ loc: '/' + f.replace(/\.html$/, ''), prio: '0.7' }); });
 urlsCms.forEach(function (u) { urls.push({ loc: u.loc, fecha: u.fecha, prio: '0.7' }); });
 
 var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(function (u) { return '  <url><loc>' + SITE + u.loc + '</loc>' + (u.fecha ? '<lastmod>' + u.fecha + '</lastmod>' : '') + '<priority>' + u.prio + '</priority></url>'; }).join('\n') +
   '\n</urlset>\n';
 fs.writeFileSync('sitemap.xml', xml);
+
+// ---- Una sola dirección por página (5-dic-2026, Screaming Frog) ----
+// Netlify sirve /mentoria y /mentoria.html con la misma página, y Google las contaba como duplicadas.
+// La oficial es la limpia (canonical, sitemap y enlaces); la .html redirige 301 a ella. El "!" hace falta
+// porque el archivo .html existe y sin forzar Netlify lo serviría igual. Se reescribe entre las marcas.
+(function () {
+  var MARCA_A = '# ---- build.js: cada página .html va a su dirección limpia ----', MARCA_B = '# ---- fin build.js ----';
+  var r = ''; try { r = fs.readFileSync('_redirects', 'utf8'); } catch (e) {}
+  var bloque = MARCA_A + '\n' + raiz.map(function (f) { var n = f.replace(/\.html$/, ''); return '/' + f + '  /' + n + '  301!'; }).join('\n') + '\n' + MARCA_B;
+  var i = r.indexOf(MARCA_A), j = r.indexOf(MARCA_B);
+  r = (i >= 0 && j > i) ? r.slice(0, i) + bloque + r.slice(j + MARCA_B.length) : r.replace(/\s*$/, '\n\n') + bloque + '\n';
+  fs.writeFileSync('_redirects', r);
+})();
 
 // ---- Datos de cada página (título y descripción), leídos del HTML ya armado ----
 function archivoDe(loc) { return loc === '/' ? 'index.html' : (loc.slice(1).endsWith('.html') ? loc.slice(1) : loc.slice(1) + '.html'); }
@@ -338,7 +353,7 @@ ponerIndice('huellas-de-fe.html', huellasTodas, 'Todas las huellas de fe');
 
 // ---- llms.txt: la puerta para las IA (formato llmstxt.org) ----
 function lineas(items) { return items.map(function (i) { return '- [' + i.titulo + '](' + SITE + i.loc + ')' + (i.desc ? ': ' + i.desc : '') + (i.video ? ' Video: https://www.youtube.com/watch?v=' + i.video : ''); }).join('\n'); }
-var principales = ['/', '/manifiesto.html', '/nosotros.html', '/mentoria.html', '/quiero-ser-parte.html', '/historias.html', '/colaborar.html'].map(datosPagina);
+var principales = ['/', '/manifiesto', '/nosotros', '/mentoria', '/quiero-ser-parte', '/historias', '/colaborar'].map(datosPagina);
 var llms = '# El Gran Sueño\n\n' +
   '> Comunidad cristiana en español fundada por Adrián (@adrianencamino). Escritos sobre identidad en Cristo, propósito, ' +
   'descanso y la Gran Comisión: la vida nueva no es intentar alcanzar, es vivir desde lo que Cristo ya nos dio (Colosenses 3:4).\n\n' +
