@@ -146,13 +146,14 @@ function durReloj(iso) {
 }
 // Texto alternativo de la portada del video (5-dic-2026): la nombra para Google Imágenes y para quien no ve la foto.
 function altVideo(p) { return 'Portada del video ' + (p.videoTitulo || p.titulo); }
+// La portada grande va en webp (5-dic-2026): pesa un tercio que el jpg de YouTube; si no está, cae al hqdefault.jpg.
 function bloqueVideo(p) {
   if (!p.video) return '';
   var id = esc(p.video), dur = durTexto(p.videoDuracion);
   return `<section class="art-video" id="video"${ocultoHasta(p)} aria-label="Video de la charla">
 <p class="art-video-titulo">La charla de la que nació este escrito</p>
 <button class="art-video-play" type="button" data-video="${id}" aria-label="Ver el video${p.videoTitulo ? ': ' + esc(p.videoTitulo) : ''}">
-<img src="https://i.ytimg.com/vi/${id}/maxresdefault.jpg" alt="${esc(altVideo(p))}" loading="lazy" width="1280" height="720" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'">
+<img src="https://i.ytimg.com/vi_webp/${id}/maxresdefault.webp" alt="${esc(altVideo(p))}" loading="lazy" width="1280" height="720" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'">
 <span class="art-video-boton" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
 </button>
 <p class="art-video-pie"><span>Mirá la charla completa</span>${dur ? '<span>' + dur + '</span>' : ''}</p>
