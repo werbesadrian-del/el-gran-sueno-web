@@ -52,9 +52,7 @@ var HEAD_COMUN = `
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Crimson+Pro:ital,wght@0,300..600;1,300..600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/estilos-egs.css">`;
 
 function nav(volverHref, volverTxt) {
@@ -318,7 +316,10 @@ fs.writeFileSync('sitemap.xml', xml);
 (function () {
   var MARCA_A = '# ---- build.js: cada página .html va a su dirección limpia ----', MARCA_B = '# ---- fin build.js ----';
   var r = ''; try { r = fs.readFileSync('_redirects', 'utf8'); } catch (e) {}
-  var bloque = MARCA_A + '\n' + raiz.map(function (f) { var n = f.replace(/\.html$/, ''); return '/' + f + '  /' + n + '  301!'; }).join('\n') + '\n' + MARCA_B;
+  // Escritos y huellas también (5-dic-2026): Google tenía indexada /blog/<slug>.html además de la limpia.
+  var reglas = raiz.map(function (f) { var n = f.replace(/\.html$/, ''); return '/' + f + '  /' + n + '  301!'; })
+    .concat(urlsCms.map(function (u) { return u.loc + '.html  ' + u.loc + '  301!'; }));
+  var bloque = MARCA_A + '\n' + reglas.join('\n') + '\n' + MARCA_B;
   var i = r.indexOf(MARCA_A), j = r.indexOf(MARCA_B);
   r = (i >= 0 && j > i) ? r.slice(0, i) + bloque + r.slice(j + MARCA_B.length) : r.replace(/\s*$/, '\n\n') + bloque + '\n';
   fs.writeFileSync('_redirects', r);

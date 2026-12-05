@@ -11,7 +11,7 @@
   NODE_VERSION = "20"
 
 # Encabezados de seguridad para todo el sitio (5-dic-2026, Screaming Frog). Content-Security-Policy no va:
-# con Clarity, Cloudflare, Supabase, YouTube y las fuentes de Google es fácil romper algo sin darse cuenta.
+# con Clarity, Cloudflare, Supabase y YouTube es fácil romper algo sin darse cuenta.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -37,6 +37,13 @@
   for = "/assets/tierra/*"
   [headers.values]
     Cache-Control = "public, max-age=2592000, stale-while-revalidate=86400"
+
+# Las letras ahora salen de la propia web (5-dic-2026): se guardan un año, como hacía Google Fonts.
+# Si algún día se cambia una fuente, cambiarle el nombre al archivo.
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
 
 [[redirects]]
   from = "/blog-articulo.html"
