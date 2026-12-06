@@ -67,10 +67,11 @@ function iniciar() {
   // no llega, la resolución del 3D baja de a un escalón (nunca vuelve a subir) para que vaya suave y no a los
   // saltos. Sin placa de video (el navegador dibuja con el procesador) arranca en el escalón más liviano.
   const NIVELES = [PR].concat((movil ? [1.1, 0.85, 0.7] : [1.25, 1.0, 0.8]).filter((x) => x < PR - 0.05));
-  let sinPlaca = false;
+  let sinPlaca = false, placa = '';
   try {
     const info = gl.getExtension('WEBGL_debug_renderer_info');
-    sinPlaca = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+    placa = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    sinPlaca = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(placa);
   } catch (e) { sinPlaca = false; }
   let nivel = sinPlaca ? NIVELES.length - 1 : 0;
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false, powerPreference: 'high-performance', stencil: false, depth: true });
@@ -501,28 +502,35 @@ function iniciar() {
   if (window.ResizeObserver) { const ro = new ResizeObserver(medirPeli); ro.observe(document.body); ro.observe(peli); }
   window.addEventListener('resize', medirPeli);
 
-  // Vigía de fluidez (5-dic-2026): mira el ritmo real de los cuadros. Si en 45 cuadros 12 o más tardan más de 24 ms
-  // (por debajo de unos 40 por segundo), baja la resolución y se fija si los cuadros mejoraron. Prueba hasta dos
-  // escalones (los cuadros van al compás de la pantalla y uno solo a veces no alcanza para que se note). Si no mejoró,
-  // el freno no era el 3D (una pantalla limitada a 30, como el modo de ahorro del iPhone, o el procesador ocupado en
-  // otra cosa): vuelve a donde estaba y deja de vigilar. Nunca sube por encima de lo que había.
-  let previo = 0, calma = 90, ventana = [], antes = 0, desde = nivel, vigilando = !sinPlaca && NIVELES.length > 1;
+  // Vigía de fluidez (5-dic-2026): mira el ritmo real de los cuadros. Si muchos tardan más de 24 ms (por debajo de
+  // unos 40 por segundo), baja la resolución y se fija si los cuadros mejoraron. Prueba hasta dos escalones (los
+  // cuadros van al compás de la pantalla y uno solo a veces no alcanza para que se note); si va muy lento (más de
+  // 60 ms por cuadro) salta directo al más liviano. Si no mejoró, el freno no era el 3D (una pantalla limitada a 30,
+  // como el modo de ahorro del iPhone, o el procesador ocupado en otra cosa): vuelve a donde estaba y deja de vigilar.
+  // Nunca sube por encima de lo que había. Las esperas van en milisegundos, para que un aparato lento no tarde siglos.
+  let previo = 0, calmaHasta = 0, ventana = [], antes = 0, desde = nivel, vigilando = !sinPlaca && NIVELES.length > 1;
   const mediana = (a) => a.slice().sort((x, z) => x - z)[a.length >> 1];
+  const ULTIMO = NIVELES.length - 1;
   function ponerNivel(n) { nivel = n; renderer.setPixelRatio(NIVELES[n]); uComunes.uPR.value = NIVELES[n]; tamano(); }
-  function vigilar(dt) {
+  function vigilar(dt, ahora) {
     if (!vigilando) return;
-    if (calma > 0) { calma--; return; }   // el arranque (texturas, letras) y lo recién cambiado no cuentan
-    if (dt >= 100) return;                 // una pausa del sistema o la pestaña escondida
+    if (!calmaHasta) calmaHasta = ahora + 1500;   // el arranque (texturas, letras) no cuenta
+    if (ahora < calmaHasta || dt > 1000) return;  // lo recién cambiado tampoco; más de un segundo es una pausa
     ventana.push(dt);
-    if (ventana.length < 45) return;
-    const m = mediana(ventana), lentos = ventana.filter((d) => d > 24).length;
+    const suma = ventana.reduce((s, d) => s + d, 0);
+    if (ventana.length < 45 && !(suma >= 2500 && ventana.length >= 8)) return;
+    const m = mediana(ventana), lentos = ventana.filter((d) => d > 24).length, n = ventana.length;
     ventana = [];
     if (nivel > desde) {
-      if (m <= antes * 0.85) desde = nivel;                                                                   // mejoró: queda
-      else if (nivel - desde < 2 && nivel < NIVELES.length - 1) { ponerNivel(nivel + 1); calma = 30; return; }  // uno más
-      else { ponerNivel(desde); vigilando = false; return; }                                                   // no era el 3D
+      if (m <= antes * 0.85) desde = nivel;                                                    // mejoró: queda
+      else if (nivel - desde < 2 && nivel < ULTIMO) { ponerNivel(nivel + 1); calmaHasta = ahora + 600; return; }   // uno más
+      else { ponerNivel(desde); vigilando = false; return; }                                    // no era el 3D
     }
-    if (lentos >= 12 && nivel < NIVELES.length - 1) { antes = m; desde = nivel; ponerNivel(nivel + 1); calma = 30; }
+    if (lentos >= Math.max(3, Math.round(n * 0.27)) && nivel < ULTIMO) {
+      antes = m; desde = nivel;
+      ponerNivel(m > 60 ? ULTIMO : nivel + 1);
+      calmaHasta = ahora + 600;
+    }
   }
 
   function cuadro(ahora) {
@@ -530,7 +538,7 @@ function iniciar() {
     if (document.hidden) { previo = 0; return; }
     ahora = ahora || performance.now();
     if (sinPlaca && previo && ahora - previo < 30) return;   // sin placa de video alcanzan 30 cuadros por segundo
-    const dt = previo ? Math.min(100, ahora - previo) : 16.667;
+    const dtReal = previo ? ahora - previo : 16.667, dt = Math.min(100, dtReal);
     previo = ahora;
     const y = window.scrollY, vh = window.innerHeight;
     const inicio = pTop, fin = inicio + pAlto - 2 * vh;
@@ -632,14 +640,22 @@ function iniciar() {
       escenario.style.transform = 'translateY(' + (-S.salto * 85).toFixed(2) + 'vh)';
     } else if (canvas.style.transform) { canvas.style.transform = ''; escenario.style.transform = ''; }
     compositor.render();
-    vigilar(dt);
+    vigilar(dtReal, ahora);
   }
   cuadro();
 
   // Para el relato que corre solo (assets/relato-solo.js): cuántas palabras tiene cada escena y en qué punto
   // del scroll cae un momento t de la línea de tiempo (0 a 1 la portada; la escena i va de i + 1 a i + 2).
+  // Diagnóstico para PageSpeed (?diag=1 en la dirección): deja en la consola qué placa ve el navegador, cómo quedó
+  // el vigía y a cuántos cuadros va la página. Sin ese parámetro no hace nada.
+  if (/[?&]diag=1/.test(location.search)) [3000, 12000].forEach((ms) => setTimeout(() => {
+    const dts = []; let u = 0;
+    const medir = (t) => { if (u) dts.push(t - u); u = t; if (dts.length < 20) requestAnimationFrame(medir); else console.error('diag ' + ms + ' ' + JSON.stringify({ placa, sinPlaca, nivel, vigilando, cuadroMs: Math.round(mediana(dts)) })); };
+    requestAnimationFrame(medir);
+  }, ms));
+
   window.__egsCine = {
-    calidad: () => ({ nivel, resolucion: NIVELES[nivel], escalones: NIVELES, sinPlaca, vigilando }),   // para revisar el vigía
+    calidad: () => ({ nivel, resolucion: NIVELES[nivel], escalones: NIVELES, sinPlaca, vigilando, placa }),   // para revisar el vigía
     escenas: secciones.map((s) => (s.textContent || '').trim().split(/\s+/).filter(Boolean).length),
     fin: () => peli.offsetTop + peli.offsetHeight - 2 * window.innerHeight,
     yDe: (t) => {
