@@ -18,8 +18,16 @@ const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: 
 const gsap = window.gsap;
 let gl = null;
 try { gl = canvas && canvas.getContext('webgl2', { alpha: false, antialias: false, depth: true, stencil: false, powerPreference: 'high-performance' }); } catch (e) { gl = null; }
+// Sin placa de video (6-dic-2026): si el navegador dibuja el 3D con el procesador, la película va a los saltos y gasta
+// batería aun en su escalón más liviano (80 ms por cuadro medidos en el servidor de PageSpeed). Ahí se ve la portada de
+// siempre, la misma de quien tiene activado reducir movimiento. Los celulares tienen todos placa: ven la película.
+let placa = '';
+try { const info = gl && gl.getExtension('WEBGL_debug_renderer_info'); placa = gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : ''; } catch (e) { placa = ''; }
+const sinPlaca = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(placa);
+if (sinPlaca) { try { const p = gl.getExtension('WEBGL_lose_context'); if (p) p.loseContext(); } catch (e) { /* nada */ } }
+if (sinPlaca && /[?&]diag=1/.test(location.search)) setTimeout(() => console.error('diag sin placa: portada de siempre ' + JSON.stringify({ placa })), 3000);
 
-if (peli && canvas && alba && !reduce && gsap && gl) iniciar();
+if (peli && canvas && alba && !reduce && gsap && gl && !sinPlaca) iniciar();
 
 function iniciar() {
   const escenario = peli.querySelector('.peli-escenario');
@@ -65,15 +73,9 @@ function iniciar() {
   const PR = Math.min(window.devicePixelRatio || 1, movil ? 1.4 : 1.6);
   // Calidad que se adapta al aparato (5-dic-2026). Donde la película va fluida no cambia nada. En un celular que
   // no llega, la resolución del 3D baja de a un escalón (nunca vuelve a subir) para que vaya suave y no a los
-  // saltos. Sin placa de video (el navegador dibuja con el procesador) arranca en el escalón más liviano.
+  // saltos. Sin placa de video la película no arranca (ver arriba, 6-dic).
   const NIVELES = [PR].concat((movil ? [1.1, 0.85, 0.7] : [1.25, 1.0, 0.8]).filter((x) => x < PR - 0.05));
-  let sinPlaca = false, placa = '';
-  try {
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    placa = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-    sinPlaca = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(placa);
-  } catch (e) { sinPlaca = false; }
-  let nivel = sinPlaca ? NIVELES.length - 1 : 0;
+  let nivel = 0;
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false, powerPreference: 'high-performance', stencil: false, depth: true });
   renderer.setPixelRatio(NIVELES[nivel]);
   renderer.setClearColor(0x000000, 1);
@@ -250,10 +252,10 @@ function iniciar() {
   const matHalo = puntoLuz(TAM_HALO);
   const halo = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3)), matHalo);
   escena.add(halo);
-  const compositor = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: sinPlaca ? 0 : Math.min(movil ? 2 : 4, renderer.capabilities.maxSamples || 0) });   // bordes suaves
+  const compositor = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: Math.min(movil ? 2 : 4, renderer.capabilities.maxSamples || 0) });   // bordes suaves
   compositor.addPass(new RenderPass(escena, camara));
   const rayos = new GodRaysEffect(camara, fuente, {
-    density: 0.97, decay: 0.94, weight: 0.32, exposure: 0.42, samples: sinPlaca ? 24 : (movil ? 48 : 72),
+    density: 0.97, decay: 0.94, weight: 0.32, exposure: 0.42, samples: movil ? 48 : 72,
     clampMax: 1.0, resolutionScale: movil ? 0.5 : 0.6, blur: true
   });
   compositor.addPass(new EffectPass(camara, rayos));
@@ -508,14 +510,14 @@ function iniciar() {
   // 60 ms por cuadro) salta directo al más liviano. Si no mejoró, el freno no era el 3D (una pantalla limitada a 30,
   // como el modo de ahorro del iPhone, o el procesador ocupado en otra cosa): vuelve a donde estaba y deja de vigilar.
   // Nunca sube por encima de lo que había. Las esperas van en milisegundos, para que un aparato lento no tarde siglos.
-  let previo = 0, calmaHasta = 0, ventana = [], antes = 0, desde = nivel, vigilando = !sinPlaca && NIVELES.length > 1;
+  let previo = 0, calmaHasta = 0, ventana = [], antes = 0, desde = nivel, vigilando = NIVELES.length > 1;
   const mediana = (a) => a.slice().sort((x, z) => x - z)[a.length >> 1];
   const ULTIMO = NIVELES.length - 1;
   function ponerNivel(n) { nivel = n; renderer.setPixelRatio(NIVELES[n]); uComunes.uPR.value = NIVELES[n]; tamano(); }
   function vigilar(dt, ahora) {
     if (!vigilando) return;
     if (!calmaHasta) calmaHasta = ahora + 1500;   // el arranque (texturas, letras) no cuenta
-    if (ahora < calmaHasta || dt > 1000) return;  // lo recién cambiado tampoco; más de un segundo es una pausa
+    if (ahora < calmaHasta || dt > 500) return;   // lo recién cambiado tampoco; más de medio segundo es una pausa
     ventana.push(dt);
     const suma = ventana.reduce((s, d) => s + d, 0);
     if (ventana.length < 45 && !(suma >= 2500 && ventana.length >= 8)) return;
@@ -537,7 +539,6 @@ function iniciar() {
     requestAnimationFrame(cuadro);
     if (document.hidden) { previo = 0; return; }
     ahora = ahora || performance.now();
-    if (sinPlaca && previo && ahora - previo < 30) return;   // sin placa de video alcanzan 30 cuadros por segundo
     const dtReal = previo ? ahora - previo : 16.667, dt = Math.min(100, dtReal);
     previo = ahora;
     const y = window.scrollY, vh = window.innerHeight;
