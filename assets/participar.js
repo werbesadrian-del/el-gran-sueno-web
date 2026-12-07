@@ -46,7 +46,7 @@
     if (avisar && window.egsAvisarNetlify) {
       var resumen = ['Historia: ' + nombre];
       ['ofrece', 'aporta', 'tiempo'].forEach(function (k) { if (datos[k]) resumen.push(datos[k]); });
-      window.egsAvisarNetlify(form, { nombre: datos.nombre || '', email: datos.correo || '', mensaje: resumen.join(' · ').slice(0, 600) });
+      window.egsAvisarNetlify(form, { nombre: datos.nombre || '', email: datos.correo || '', mensaje: resumen.join('\n\n') });
     }
   }
 

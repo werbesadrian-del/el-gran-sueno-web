@@ -48,9 +48,11 @@ window.egsGuardar = function (form, data) {
 };
 
 /* ----------------------------------------------------------------------------
-   AVISO POR EMAIL (Netlify Forms) - SOLO para los formularios donde Adrián
-   quiere enterarse (mentoría y colaborar). Manda una copia del envío a Netlify,
-   que dispara el email a adrian@elgransueno.org.
+   COPIA POR EMAIL (Netlify Forms) - todo formulario con datos de contacto manda
+   también su copia COMPLETA a Netlify, que dispara el email a adrian@elgransueno.org.
+   Es el respaldo: si Supabase se pausa (pasó en agosto y en diciembre de 2026, con
+   el ping andando), nada se pierde. Solo el clic anónimo de "voy a orar" queda
+   únicamente en Supabase (son muchos y gastarían el cupo de 100 envíos al mes).
    Requiere: (1) un <form hidden data-netlify="true" name="..."> en la página
    (para que Netlify lo detecte en el deploy) y (2) la notificación por email
    activada en el panel de Netlify (Forms → notifications). En local no hace
@@ -349,17 +351,26 @@ window.egsAvisarNetlify = function (formName, campos) {
                  : pagina.indexOf('compartir-historia')    >= 0 ? 'historia'
                  : 'wizard';
     window.egsGuardar(formName, data);
-    // Aviso por email (Netlify) para compartir-historia y solicitud-acompanante
+    // Copia COMPLETA a Netlify (llega por correo): cada pregunta con su respuesta, sin recortar.
+    // Si Supabase está pausada, esta copia es la única que queda (7-dic-2026).
     if (window.egsAvisarNetlify) {
-      var email = '', nombre = '', resumen = [];
-      for (var k in data) {
-        if (!data[k] || k === 'timestamp') continue;
-        var lk = k.toLowerCase();
-        if (!email && (lk.indexOf('email') >= 0 || lk.indexOf('correo') >= 0)) email = data[k];
-        else if (!nombre && lk.indexOf('nombre') >= 0) nombre = data[k];
-        resumen.push(data[k]);
-      }
-      window.egsAvisarNetlify(formName, { nombre: nombre, email: email, mensaje: resumen.join(' · ').slice(0, 600) });
+      var limpio = function (el) {
+        return el ? el.textContent.replace(/\s+/g, ' ').replace(/\s*opcional\s*$/i, '').trim() : '';
+      };
+      var partes = [];
+      var marcadas = [].map.call(document.querySelectorAll('.opcion.selected .opcion-txt'), function (t) { return t.textContent.trim(); });
+      if (marcadas.length) partes.push('Se reconoce en:\n' + marcadas.join(' / '));
+      document.querySelectorAll('textarea, input[type="text"], input[type="email"]').forEach(function (inp) {
+        var v = (inp.value || '').trim();
+        if (!v || !inp.id || inp.id === 'nombre' || inp.id === 'correo') return;
+        partes.push((limpio(document.querySelector('label[for="' + inp.id + '"]')) || inp.id) + '\n' + v);
+      });
+      document.querySelectorAll('.radio-opcion.selected, .radio-op.selected').forEach(function (b) {
+        var p = b.closest('.pregunta');
+        partes.push((limpio(p && p.querySelector('.pregunta-txt')) || 'Eligió') + '\n' + limpio(b.querySelector('.radio-txt')));
+      });
+      if (publicar) partes.push('Publicar en la web:\n' + (publicar.checked ? 'sí' : 'no'));
+      window.egsAvisarNetlify(formName, { nombre: data.nombre || '', email: data.correo || data.email || '', mensaje: partes.join('\n\n') });
     }
     // ir a la última pantalla si existe
     const all = document.querySelectorAll('.pantalla');

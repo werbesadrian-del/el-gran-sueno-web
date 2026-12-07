@@ -222,7 +222,9 @@
  ts: new Date().toISOString()
  };
  window.egsGuardar('institucion', data);
- if (window.egsAvisarNetlify) window.egsAvisarNetlify('institucion', { nombre: data.institucion, email: data.email, mensaje: (data.tipo + ' · ' + data.pais + ' · ' + data.descripcion).slice(0, 600) });
+ // copia completa a Netlify (llega por correo); si Supabase está pausada, es la que queda
+ const filas = [['Contacto', data.contacto], ['Tipo', data.tipo], ['País', data.pais], ['Web', data.web], ['Modalidad', data.modalidad], ['Qué hace', data.descripcion], ['Valores', data.valores]];
+ if (window.egsAvisarNetlify) window.egsAvisarNetlify('institucion', { nombre: data.institucion, email: data.email, mensaje: filas.filter(f => f[1]).map(f => f[0] + ':\n' + f[1]).join('\n\n') });
  document.getElementById('reg-form-vivo').style.display = 'none';
  document.getElementById('reg-gracias').classList.add('visible');
  document.getElementById('reg-gracias').scrollIntoView({ behavior: 'smooth', block: 'center' });
