@@ -26,7 +26,8 @@ function montar() {
   const lectura = (palabras) => Math.min(5600, Math.max(2600, 1100 + palabras * 290));
   const n = cine.escenas.length;
   // Dónde parar: la frase de la escena ya entró y todavía no empezó a irse. En el clímax, cuando ya está el botón.
-  const paradas = cine.escenas.map((palabras, i) => (i === n - 1 ? { t: i + 1.92, espera: 3400 } : { t: i + 1.6, espera: lectura(palabras) }));
+  // El final tiene sus propias paradas (el nombre, la ronda de personas, las estrellas que bajan), con su propio tiempo de viaje
+  const paradas = cine.escenas.flatMap((palabras, i) => (i === n - 1 ? (cine.paradasFinal || [{ t: i + 1.92, espera: 3400 }]) : [{ t: i + 1.6, espera: lectura(palabras) }]));
   const suave = (x) => -(Math.cos(Math.PI * x) - 1) / 2;
 
   const PAUSA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg>';
@@ -77,7 +78,7 @@ function montar() {
     const y = window.scrollY;
     const k = paradas.findIndex((p) => cine.yDe(p.t) > y + 4);
     if (k < 0) { irA(yDestino(), FINAL, terminar); return; }
-    irA(cine.yDe(paradas[k].t), y < 10 ? PRIMERO : PASO, () => {
+    irA(cine.yDe(paradas[k].t), y < 10 ? PRIMERO : (paradas[k].ms || PASO), () => {
       if (estado === 'corre') reloj = setTimeout(seguir, paradas[k].espera);
     });
   }

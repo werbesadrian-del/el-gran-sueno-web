@@ -161,6 +161,8 @@
  .pelicula.peli-on [data-lado="der"] .st-in > * { max-width: min(13em, 44vw); }
  .pelicula.peli-on .peli-escenario > section[data-lado="abajo"] { align-items: flex-end; padding-bottom: 14vh !important; }
  .pelicula.peli-on .peli-escenario > section[data-lado="arriba"] { align-items: flex-start; padding-top: 15vh !important; }
+ /* El final: el nombre arriba; abajo, la Tierra entera que se vuelve una ronda de personas (6-dic-2026) */
+ .pelicula.peli-on .peli-escenario > section.st-climax { align-items: flex-start; padding-top: max(12.5vh, 112px) !important; }
 
  .pelicula.peli-on .st-small,
  .pelicula.peli-on .st-big {
@@ -173,14 +175,14 @@
  font-family: var(--f-texto); font-size: clamp(1.02rem, 1.6vw, 1.24rem); line-height: 1.6;
  letter-spacing: 0; color: rgba(250,248,245,0.78); margin-top: 1.5rem; max-width: 30em;
  }
- .pelicula.peli-on .renglon { display: block; overflow: hidden; padding: 0.06em 0 0.12em; margin: -0.06em 0 -0.12em; }
- .pelicula.peli-on .renglon-in { display: block; will-change: transform; }
+ /* Las frases entran y salen en profundidad (6-dic-2026): el renglón ya no recorta, la letra viene de lejos o pasa de largo */
+ .pelicula.peli-on .renglon { display: block; overflow: visible; padding: 0.06em 0 0.12em; margin: -0.06em 0 -0.12em; }
+ .pelicula.peli-on .renglon-in { display: block; will-change: transform, opacity, filter; }
 
- .pelicula.peli-on .st-climax .st-in { margin-top: -12vh; }
  .pelicula.peli-on .st-climax .name-reveal {
  animation: none !important; transition: none !important;
  color: #FAF8F5; font-weight: 400; text-shadow: 0 2px 40px rgba(6,7,10,0.5);
- font-size: clamp(3.4rem, 11.5vw, 10.5rem); line-height: 0.96; letter-spacing: -0.03em;
+ font-size: clamp(3.2rem, 9vw, 8.6rem); line-height: 0.96; letter-spacing: -0.03em;
  }
  .pelicula.peli-on .st-climax .name-reveal span { display: inline-block; color: #74ACDF; }
  @media (max-width: 640px) {

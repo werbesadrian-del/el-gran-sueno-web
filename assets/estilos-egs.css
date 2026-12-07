@@ -3301,7 +3301,12 @@ html.lenis, html.lenis body { height: auto; }
  .sendero-falta { stroke-width: 1.4; stroke-dasharray: 0.1 6; opacity: 0.55; }
  .sendero-hecho { stroke-width: 1.5; }
  .sendero-agua { stroke-width: 1.2; opacity: 0.6; }
+ /* Caminar en el vacío (7-dic-2026): el suelo se dibuja en un lienzo solo alrededor del mochilero; sobra por
+ arriba para la cima y por abajo para lo que cae. Las escenas las mueve el script (sin transición). */
+ .sendero-top .sendero-lienzo { position: absolute; left: 0; top: -10px; width: 100%; height: calc(100% + 56px); pointer-events: none; }
+ .sendero-top .sendero-perfil { display: none; }
  .sendero-top .sprite { position: absolute; left: 0; top: 0; line-height: 0; transform-origin: 50% 100%; opacity: 0; transition: opacity 0.4s ease; }
+ .sendero-top .escenas .sprite { transition: none; }
  .sendero-top .sprite svg { display: block; overflow: visible; }
  .sendero-top .s-pino, .sendero-top .s-casa, .sendero-top .s-palmera { opacity: 0; }
  .sendero-top .pierna { transform-box: fill-box; transform-origin: 50% 0; }
