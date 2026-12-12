@@ -3596,6 +3596,14 @@ html.lenis, html.lenis body { height: auto; }
 .corta .acciones.al-final { justify-content: flex-end; }
 .corta .campo-grupo { gap: 0.4rem; margin-top: 0.4rem; }
 .corta .consentimiento { margin-top: 0.6rem; }
+/* Los campos para escribir son cajas blancas con borde, para que se note dónde se completa (12-dic, pedido de Adrián).
+   Antes eran una línea o un blanco sobre el hueso y no se distinguían. Sirve en mentoría, historia y acompañante. */
+.modo-limpio :is(.campo, .campo-linea) { background: #FFFFFF; border: 1.5px solid rgba(26, 21, 16, 0.2); border-radius: 12px; box-shadow: 0 1px 2px rgba(26, 21, 16, 0.06); transition: border-color 0.2s ease; }
+.modo-limpio .campo-linea { padding: 0.85rem 1rem; }
+.modo-limpio :is(.campo, .campo-linea):hover { border-color: rgba(26, 21, 16, 0.34); }
+.modo-limpio :is(.campo, .campo-linea):focus { border-color: #6B1A2B; outline: 2px solid #6B1A2B; outline-offset: 1px; }
+.modo-limpio :is(.campo, .campo-linea)::placeholder { color: #756D65; }
+.modo-limpio .campo-etiq { color: var(--ink); }
 @media (max-width: 560px) {
   .corta.conversacion { padding: 7.5rem 1.1rem 7.5rem; }
   .bienvenida { padding: 2rem 1.3rem; border-radius: 18px; }

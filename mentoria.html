@@ -159,6 +159,17 @@
  .m-enviar:disabled { opacity: 0.45; cursor: default; transform: none; }
  .m-gracias { display: none; text-align: center; padding: 2rem 0 0; }
  .m-gracias.visible { display: block; }
+ /* La agenda: Cal.com se carga recién después de contar dónde está, con los colores de la casa */
+ .m-agenda { display: none; max-width: 1020px; margin: 0 auto; padding-top: 0.4rem; }
+ .m-agenda.visible { display: block; }
+ .m-agenda-cab { max-width: 520px; margin: 0 auto 1.8rem; text-align: center; }
+ .m-agenda-cab .s-prosa { margin: 0; }
+ .m-agenda-marco { position: relative; min-height: 440px; }
+ .m-agenda-espera { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 1rem; font-family: var(--f-texto); font-size: 0.95rem; color: var(--s-tinta-2); }
+ .m-agenda.lista .m-agenda-espera { display: none; }
+ .m-agenda.lista .m-agenda-marco { min-height: 0; }
+ .m-agenda-pie { max-width: 520px; margin: 1.4rem auto 0; text-align: center; font-family: var(--f-texto); font-size: 0.92rem; line-height: 1.6; color: var(--s-tinta-2); }
+ .m-agenda-pie a { color: var(--s-vino); }
 
  /* Botón que acompaña mientras se lee */
  .m-float { position: fixed; left: 50%; bottom: 1.3rem; z-index: 60; white-space: nowrap; transform: translateX(-50%) translateY(8px); opacity: 0; pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease; box-shadow: 0 10px 30px rgba(7, 5, 5, 0.35); }
@@ -342,7 +353,7 @@
  <h2 class="s-h2">Cómo funciona.</h2></div>
  <ol class="paradas" id="paradas">
  <li class="parada"><h3>Me contás dónde estás</h3><p>Acá abajo, con tus palabras. No hace falta tenerlo ordenado.</p></li>
- <li class="parada"><h3>Coordinamos un horario</h3><p>Te escribo y buscamos un momento que nos sirva a los dos.</p></li>
+ <li class="parada"><h3>Elegís el día y la hora</h3><p>Ves los horarios libres en tu propia hora y reservás el que te sirva.</p></li>
  <li class="parada"><h3>Nos encontramos</h3><p>Una videollamada de cuarenta minutos, sin apuro y sin guion.</p></li></ol>
  <div class="regalo aparece">
  <p class="s-voz" style="margin-top:0;">La sesión es un regalo, sin compromiso.</p>
@@ -366,13 +377,13 @@
  <details><summary>¿Es una terapia?</summary><p>No. Es acompañamiento espiritual. No reemplaza una terapia psicológica ni una atención médica, y si hace falta, te voy a animar a buscarlas.</p></details>
  <details><summary>¿Qué pasa después de la sesión?</summary><p>Si ambos sentimos que Dios nos invita a seguir, lo vemos juntos. Si no, te llevás lo que vimos, sin ningún compromiso.</p></details>
  <details><summary>¿Lo que hablemos es confidencial?</summary><p>Sí. Lo que compartas queda entre nosotros.</p></details>
- <details><summary>¿Y si no puedo asistir?</summary><p>Escribime y buscamos otro momento.</p></details>
+ <details><summary>¿Y si no puedo asistir?</summary><p>En el correo de confirmación tenés un enlace para elegir otro horario. Y si no encontrás uno, escribime y lo vemos.</p></details>
  <details><summary>¿Necesito saber mucho de la Biblia?</summary><p>No. Solo ganas de mirar con sinceridad.</p></details></div></div></section>
 
 <!-- El primer paso -->
 <section class="s-sec papel" id="pedir">
  <div class="s-inner" style="max-width:520px;">
- <h2 class="s-h2 s-centro">Contame dónde estás hoy.</h2>
+ <h2 class="s-h2 s-centro" id="pedirTitulo">Contame dónde estás hoy.</h2>
  <form class="m-form" id="mentoriaForm" onsubmit="return false;">
  <div class="campo-grupo">
  <label class="campo-etiq" for="mNombre">Tu nombre</label>
@@ -389,8 +400,14 @@
  <textarea id="mMensaje" class="campo-linea" placeholder="Dos o tres líneas alcanzan…"></textarea></div>
  <button class="m-enviar s-boton vino" id="mEnviar" type="submit">Quiero mi sesión</button></form>
  <div class="m-gracias" id="mGracias">
- <p class="s-voz" style="margin-top:0;">Recibí tus datos.<br>Pronto te escribo para coordinar la sesión.</p>
- <p class="s-prosa" style="margin-top:1rem;">Mientras tanto, no dejes de caminar.</p></div></div></section>
+ <p class="s-voz" style="margin-top:0;">Listo, nos vemos ese día.<br>Te llega un correo con el enlace de la videollamada.</p>
+ <p class="s-prosa" style="margin-top:1rem;">Mientras tanto, no dejes de caminar.</p></div></div>
+ <div class="m-agenda" id="mAgenda">
+ <div class="m-agenda-cab" id="mAgendaCab">
+ <h2 class="s-h2">Elegí el día y la hora.</h2>
+ <p class="s-prosa">Ya recibí tus palabras. Los horarios se ven en tu propia hora.</p></div>
+ <div class="m-agenda-marco"><div id="mCalendario"></div><p class="m-agenda-espera" id="mAgendaEspera">Buscando los horarios libres…</p></div>
+ <p class="m-agenda-pie">¿Ningún horario te sirve? Escribime a <a href="mailto:adrian@elgransueno.org">adrian@elgransueno.org</a> y lo vemos.</p></div></section>
 
 <footer class="egs-footer">
  <div class="footer-divider" aria-hidden="true"></div>
@@ -464,8 +481,46 @@
   if (window.egsGuardar) window.egsGuardar('mentoria', guardar);
   if (window.egsAvisarNetlify) window.egsAvisarNetlify('mentoria', datos);
   form.style.display = 'none';
-  document.getElementById('mGracias').classList.add('visible');
+  abrirAgenda(datos);
  });
+
+ // La agenda: después de contar dónde está, elige día y hora en Cal.com. Se carga recién acá,
+ // así mientras se lee la página no se pide nada afuera. Llega con sus datos ya puestos.
+ var agenda = document.getElementById('mAgenda');
+ function abrirAgenda(d) {
+  var titulo = document.getElementById('pedirTitulo'), espera = document.getElementById('mAgendaEspera');
+  if (titulo) titulo.hidden = true;
+  agenda.classList.add('visible');
+  agenda.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  var listo = false, reservado = false;
+  setTimeout(function () { if (!listo) espera.textContent = 'El calendario no termina de cargar. Ya recibí tus palabras: si no aparece, te escribo yo para coordinar.'; }, 15000);
+
+  (function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var doc = C.document; C.Cal = C.Cal || function () { var cal = C.Cal; var ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; doc.head.appendChild(doc.createElement('script')).src = A; cal.loaded = true; } if (ar[0] === L) { var api = function () { p(api, arguments); }; var ns = ar[1]; api.q = api.q || []; if (typeof ns === 'string') { cal.ns[ns] = cal.ns[ns] || api; p(cal.ns[ns], ar); p(cal, ['initNamespace', ns]); } else p(cal, ar); return; } p(cal, ar); }; })(window, 'https://app.cal.com/embed/embed.js', 'init');
+  Cal('init', 'sesion', { origin: 'https://app.cal.com' });
+
+  var config = { layout: 'month_view', theme: 'light', name: d.nombre, email: d.correo };
+  if (d.mensaje) config.notes = d.mensaje.slice(0, 990);
+  var tel = (d.telefono || '').replace(/[\s().-]/g, '');
+  if (/^\+\d{8,15}$/.test(tel)) config.attendeePhoneNumber = tel;   // solo si viene completo, con el +
+  Cal.ns.sesion('inline', { elementOrSelector: '#mCalendario', calLink: 'elgransueno/sesion', config: config });
+  // Los colores de la casa: vino, hueso, papel y tinta
+  Cal.ns.sesion('ui', { theme: 'light', layout: 'month_view', hideEventTypeDetails: false, cssVarsPerTheme: { light: {
+   'cal-brand': '#6B1A2B', 'cal-brand-emphasis': '#3A0E18', 'cal-brand-text': '#FAF8F5', 'cal-brand-accent': '#FAF8F5',
+   'cal-bg': '#FAF8F5', 'cal-bg-muted': '#F6F1EA', 'cal-bg-subtle': '#F3EEE5', 'cal-bg-emphasis': '#EAE2D6',
+   'cal-border': '#E2D8CA', 'cal-border-subtle': '#EAE3D8', 'cal-border-booker': '#E2D8CA',
+   'cal-text': '#1A1510', 'cal-text-emphasis': '#1A1510', 'cal-text-subtle': '#4A4540', 'cal-text-muted': '#6A625A'
+  } } });
+  Cal.ns.sesion('on', { action: 'linkReady', callback: function () { listo = true; agenda.classList.add('lista'); } });
+  Cal.ns.sesion('on', { action: 'linkFailed', callback: function () { espera.textContent = 'El calendario no pudo cargar. Ya recibí tus palabras: te escribo yo para coordinar.'; } });
+  function reservada() {
+   if (reservado) return; reservado = true;
+   document.getElementById('mAgendaCab').hidden = true;
+   var g = document.getElementById('mGracias'); g.classList.add('visible');
+   g.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  }
+  Cal.ns.sesion('on', { action: 'bookingSuccessfulV2', callback: reservada });
+  Cal.ns.sesion('on', { action: 'bookingSuccessful', callback: reservada });
+ }
 
  // Entradas suaves y paradas que se encienden
  if ('IntersectionObserver' in window && !reduce) {
