@@ -3250,18 +3250,18 @@ html.lenis, html.lenis body { height: auto; }
   body:has(.m-float.show) .egs-chat { bottom: 5rem; }
 }
 
-/* Páginas legales: sobrias y chicas (privacidad, cookies, términos) */
-.modo-limpio.legal .page-header { min-height: 30vh; padding: 12vh 2rem 5vh; }
-.modo-limpio.legal .page-header h1 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); }
-.legal article.long-prose { max-width: 680px; padding-top: 2rem; }
+/* Páginas legales: sobrias y bien chicas (privacidad, cookies, términos). 12-dic, Adrián: letra pequeñita, nada grande */
+.modo-limpio.legal .page-header { min-height: 0; padding: 11vh 2rem 3vh; }
+.modo-limpio.legal .page-header h1 { font-size: clamp(1.3rem, 2.4vw, 1.65rem); }
+.legal article.long-prose { max-width: 640px; padding-top: 1.4rem; }
 .legal .long-prose p, .legal .long-prose li {
-  font-family: var(--f-texto); font-size: 0.95rem; line-height: 1.7; color: var(--ink-mid);
+  font-family: var(--f-texto); font-size: 0.84rem !important; line-height: 1.65 !important; color: var(--ink-mid);
 }
-.legal .long-prose .lead { font-family: var(--f-texto); font-style: normal; font-size: 1.02rem; color: var(--ink); }
-.legal .long-prose h2 { font-size: 1.25rem; margin-top: 2.2rem; margin-bottom: 0.6rem; }
-.legal .long-prose ul { margin: 0 0 1.05rem 1.1rem; }
-.legal .long-prose li { margin-bottom: 0.35rem; }
-.legal .legal-fecha { font-size: 0.8rem !important; color: var(--ink-light) !important; }
+.legal .long-prose .lead { font-family: var(--f-texto); font-style: normal; font-size: 0.88rem !important; color: var(--ink); }
+.legal .long-prose h2 { font-size: 1rem; margin-top: 1.8rem; margin-bottom: 0.45rem; }
+.legal .long-prose ul { margin: 0 0 0.9rem 1.1rem; }
+.legal .long-prose li { margin-bottom: 0.3rem; }
+.legal .legal-fecha, .legal .long-prose p.legal-fecha { font-size: 0.74rem !important; color: var(--ink-light) !important; }
 
 /* Enlaces dentro del texto: celeste tinta y subrayados (se ven como enlace sin depender solo del color) */
 .modo-limpio .long-prose a:not([class]) {
