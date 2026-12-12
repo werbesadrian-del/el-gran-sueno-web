@@ -679,6 +679,8 @@ function iniciar() {
     ge.attributes.aMetaE.needsUpdate = true;
   }
 
+  // Un plano de frente a z de distancia, con perspectiva P, se ve escalado P / (P - z) desde su centro
+  const prof = (P, z) => P / (P - z);
   const INICIO = { salto: 0, revela: 0, altura: 0.95, cielo: 0, rayos: movil ? 0.42 : 0.75, lugar: 0, sendero: 0, compania: 0, arcos: 0, alba: 0, jer: 0, arg: 0, fov: 35, roll: 0, vida: 0, gente: 0, baja: 0 };
   const S = {};
 
@@ -721,6 +723,10 @@ function iniciar() {
     const lzEn = (t) => { tl.seek(t, false); return S.lz; };
     const modos = secciones.map((sec, i) => { const a = lzEn(i + 1.05), b = lzEn(i + 1.75); return b - a > 0.04 ? 'aleja' : a - b > 0.04 ? 'viene' : 'quieto'; });
     tl.seek(0, false);
+    // Profundidad sin 3D (12-dic-2026): en el iPhone (Safari), la letra con desenfoque dentro de una sección con
+    // perspectiva se dibujaba un instante chiquita arriba a la izquierda, antes de entrar y al irse. Un plano de
+    // frente, a z de distancia con perspectiva P, se ve igual que escalado P / (P - z) desde su centro: se anima esa
+    // escala, que es 2D, y el viaje en profundidad se ve igual (prof, arriba). Las distancias de MOV siguen en z.
     const MOV = {
       aleja: { entra: 240, sale: -560, deriva: [50, -170] },
       viene: { entra: -560, sale: 320, deriva: [-110, 120] },
@@ -730,13 +736,13 @@ function iniciar() {
       if (!lista.length) return;
       const t0 = i + 1, tIn = t0 + 0.04 - (i === 0 ? 0.3 : 0), m = MOV[modos[i]];
       if (i === secciones.length - 1) {
-        tl.fromTo(lista, { transformPerspective: 800, z: -420, opacity: 0, filter: 'blur(10px)' }, { z: 0, opacity: 1, filter: 'blur(0px)', duration: 0.36, stagger: 0.06, ease: 'power3.out' }, tIn);
+        tl.fromTo(lista, { scale: prof(800, -420), opacity: 0, filter: 'blur(10px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.36, stagger: 0.06, ease: 'power3.out', force3D: false }, tIn);
         return;
       }
-      tl.fromTo(secciones[i], { transformPerspective: 900, z: m.deriva[0] }, { z: m.deriva[1], duration: t0 + 1.02 - tIn, ease: 'none' }, tIn);
-      tl.fromTo(lista, { transformPerspective: 800, z: m.entra, opacity: 0, filter: 'blur(10px)' },
-        { z: 0, opacity: 1, filter: 'blur(0px)', duration: 0.34, stagger: 0.06, ease: 'power3.out' }, tIn);
-      tl.to(lista, { z: m.sale, opacity: 0, filter: 'blur(8px)', duration: 0.28, stagger: 0.04, ease: 'power2.in' }, t0 + 0.74);
+      tl.fromTo(secciones[i], { scale: prof(900, m.deriva[0]) }, { scale: prof(900, m.deriva[1]), duration: t0 + 1.02 - tIn, ease: 'none', force3D: false }, tIn);
+      tl.fromTo(lista, { scale: prof(800, m.entra), opacity: 0, filter: 'blur(10px)' },
+        { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.34, stagger: 0.06, ease: 'power3.out', force3D: false }, tIn);
+      tl.to(lista, { scale: prof(800, m.sale), opacity: 0, filter: 'blur(8px)', duration: 0.28, stagger: 0.04, ease: 'power2.in', force3D: false }, t0 + 0.74);
     });
     window.__egsModos = modos;
     // La luz baja sobre Jerusalén, el amanecer se extiende con el viaje y llega el color
@@ -758,10 +764,10 @@ function iniciar() {
     // La Tierra vuelve desde el fondo hacia quien mira y se llena de luz: toda iluminada, cálida, con color de vida
     tl.to(S, { vida: 1, duration: 1.0, ease: 'power2.inOut' }, 9.5);
     // El nombre llega desde lo hondo del cielo, mientras la cámara avanza hacia la luz
-    tl.fromTo(nombre, { transformPerspective: 900, z: -900, opacity: 0, filter: 'blur(14px)' }, { z: 0, opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'power3.out' }, 10.1);
+    tl.fromTo(nombre, { scale: prof(900, -900), opacity: 0, filter: 'blur(14px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'power3.out', force3D: false }, 10.1);
     tl.fromTo(nombre.querySelector('span'), { filter: 'blur(10px)', opacity: 0.1 }, { filter: 'blur(0px)', opacity: 1, duration: 0.35, ease: 'power2.out' }, 10.3);
     const cta = climax.querySelector('.cine-cta');
-    if (cta) tl.fromTo(cta, { transformPerspective: 700, z: -180, opacity: 0 }, { z: 0, opacity: 1, duration: 0.3, ease: 'power2.out' }, 10.5);
+    if (cta) tl.fromTo(cta, { scale: prof(700, -180), opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'power2.out', force3D: false }, 10.5);
     // La Tierra se separa en puntos de luz que se vuelven una ronda de personas de la mano: el Gran Sueño son
     // personas unidas. Si se sigue bajando, todas las estrellas del cielo bajan a las personas y la luz de lo alto
     // también baja, al centro de la ronda, y se apaga: quedan solo las personas y el nombre (6-dic-2026)
@@ -797,8 +803,11 @@ function iniciar() {
   let ladosPuertas = [], kPuertas = -1;
   const medirPuertas = () => {
     if (!marcoPuertas) return;
-    ladosPuertas = puertas.map((p) => {
-      const lado = p.offsetLeft + p.offsetWidth / 2 < marcoPuertas.offsetWidth / 2 ? -1 : 1;
+    // En el celular van una debajo de la otra: ahí la primera se abre hacia la izquierda y la segunda hacia la
+    // derecha (12-dic-2026). Medidas por su lado en la pantalla, las dos daban «derecha» y salían juntas para ese lado.
+    const apiladas = puertas.length > 1 && puertas.every((p) => Math.abs(p.offsetLeft - puertas[0].offsetLeft) < 2);
+    ladosPuertas = puertas.map((p, i) => {
+      const lado = apiladas ? (i % 2 ? 1 : -1) : (p.offsetLeft + p.offsetWidth / 2 < marcoPuertas.offsetWidth / 2 ? -1 : 1);
       p.style.transformOrigin = lado < 0 ? 'left center' : 'right center';
       return lado;
     });
@@ -816,7 +825,7 @@ function iniciar() {
       p.style.translate = (lado * e * window.innerWidth * 0.6).toFixed(1) + 'px 0';
       p.style.rotate = 'y ' + (lado * e * 42).toFixed(1) + 'deg';
     });
-    marcoPuertas.style.opacity = (1 - Math.max(0, (k - 0.35) / 0.65)).toFixed(3);
+    marcoPuertas.style.opacity = (1 - Math.pow(k, 1.4)).toFixed(3);   // se borran mientras se abren, no después
     marcoPuertas.style.pointerEvents = k > 0.5 ? 'none' : '';
   }
 
@@ -829,7 +838,7 @@ function iniciar() {
     if (k === kMarca) return;
     kMarca = k;
     const e = k * (2 - k);
-    marcaPortada.style.transform = k ? 'perspective(900px) translateZ(' + (-e * 520).toFixed(1) + 'px)' : '';
+    marcaPortada.style.transform = k ? 'scale(' + prof(900, -e * 520).toFixed(4) + ')' : '';   // igual que perspective(900px) translateZ, en 2D
     marcaPortada.style.opacity = k ? Math.max(0, 1 - k * 1.15).toFixed(3) : '';
     marcaPortada.style.filter = k ? 'blur(' + (k * 4).toFixed(2) + 'px)' : '';
   }
