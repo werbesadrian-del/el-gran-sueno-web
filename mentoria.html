@@ -121,6 +121,14 @@
  .s-sec.noche .s-voz { color: var(--s-celeste); }
  .s-pasaje { font-family: var(--f-voz); font-size-adjust: var(--f-voz-ajuste, none); font-variation-settings: var(--f-voz-var, normal); font-style: italic; font-size: clamp(1.2rem, 2.3vw, 1.4rem); line-height: 1.5; margin: 1.3rem 0 1.6rem; text-wrap: balance; }
  .s-pasaje .cita { display: block; margin-top: 0.45rem; font-family: var(--f-texto); font-style: normal; font-size: 0.85rem; opacity: 0.68; }
+ /* Quién te recibe: la foto de Adrián al lado del texto (13-dic) */
+ .quien { max-width: 640px; margin: 0 auto; }
+ .quien-foto { margin: 0 0 2.2rem; width: min(100%, 300px); }
+ .quien-foto img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 20px; }
+ @media (min-width: 900px) {
+ .quien { max-width: 1040px; display: grid; grid-template-columns: 320px minmax(0, 640px); gap: 4.5rem; align-items: start; justify-content: center; }
+ .quien-foto { width: 100%; margin: 0.4rem 0 0; position: sticky; top: 14vh; }
+ }
 
  /* CÓMO FUNCIONA: tres paradas sobre un sendero */
  .paradas { list-style: none; padding: 0; margin: 3rem auto 0; max-width: 1000px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem; position: relative; }
@@ -334,7 +342,9 @@
 
 <!-- Quién te recibe: junto al fuego -->
 <section class="s-sec noche">
- <div class="s-inner aparece">
+ <div class="quien aparece">
+ <figure class="quien-foto"><img src="assets/fotos/adrian-800.webp" srcset="assets/fotos/adrian-480.webp 480w, assets/fotos/adrian-800.webp 800w" sizes="(min-width: 900px) 320px, 300px" width="800" height="800" alt="Adrián" loading="lazy" decoding="async"></figure>
+ <div>
  <h2 class="s-h2">Hola, soy Adrián.</h2>
  <p class="s-prosa">Soy de Argentina, y hace más de diez años que camino de manera intencional, dando lo que recibí.</p>
  <p class="s-prosa">Hoy sirvo en el campo misionero y acompaño personas en lugares y situaciones muy distintas. Y descubrí que, sea cual sea el país, todos vivimos procesos. Yo también los sigo viviendo.</p>
@@ -345,7 +355,7 @@
  <p class="s-pasaje">Para que abras ojos de ciegos, para que saques de la cárcel a los presos. <span class="cita">Isaías 42:7</span></p>
  <p class="s-prosa">Dios tiene un sueño: verte pleno, libre, conquistando las metas, siendo formado por Él, con una mentalidad sana. Si ese es su sueño, también es el mío.</p>
  <p class="s-prosa">Me apasiona la multiplicación de liderazgos sanos, porque esta generación los necesita. Y personalmente disfruto mucho el uno a uno, y ver la manifestación de Dios en la sencillez, en las cosas pequeñas.</p>
- <p class="s-voz">Y hay algo que lo cambia todo: cuando estamos alineados, viendo la realidad de Cristo, la vida se expresa.</p></div></section>
+ <p class="s-voz">Y hay algo que lo cambia todo: cuando estamos alineados, viendo la realidad de Cristo, la vida se expresa.</p></div></div></section>
 
 <!-- Cómo funciona -->
 <section class="s-sec">
