@@ -121,14 +121,11 @@
  .s-sec.noche .s-voz { color: var(--s-celeste); }
  .s-pasaje { font-family: var(--f-voz); font-size-adjust: var(--f-voz-ajuste, none); font-variation-settings: var(--f-voz-var, normal); font-style: italic; font-size: clamp(1.2rem, 2.3vw, 1.4rem); line-height: 1.5; margin: 1.3rem 0 1.6rem; text-wrap: balance; }
  .s-pasaje .cita { display: block; margin-top: 0.45rem; font-family: var(--f-texto); font-style: normal; font-size: 0.85rem; opacity: 0.68; }
- /* Quién te recibe: la foto de Adrián al lado del texto (13-dic) */
+ /* Quién te recibe: foto chica y redonda arriba del saludo (13-dic, provisoria hasta que traiga otra) */
  .quien { max-width: 640px; margin: 0 auto; }
- .quien-foto { margin: 0 0 2.2rem; width: min(100%, 300px); }
- .quien-foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 20px; }
- @media (min-width: 900px) {
- .quien { max-width: 1040px; display: grid; grid-template-columns: 320px minmax(0, 640px); gap: 4.5rem; align-items: start; justify-content: center; }
- .quien-foto { width: 100%; margin: 0.4rem 0 0; position: sticky; top: 14vh; }
- }
+ .quien-foto { margin: 0 0 1.6rem; width: 128px; }
+ .quien-foto img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+ @media (min-width: 900px) { .quien-foto { width: 148px; } }
 
  /* CÓMO FUNCIONA: tres paradas sobre un sendero */
  .paradas { list-style: none; padding: 0; margin: 3rem auto 0; max-width: 1000px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem; position: relative; }
@@ -343,7 +340,7 @@
 <!-- Quién te recibe: junto al fuego -->
 <section class="s-sec noche">
  <div class="quien aparece">
- <figure class="quien-foto"><img src="assets/fotos/adrian-bn-760.webp" srcset="assets/fotos/adrian-bn-400.webp 400w, assets/fotos/adrian-bn-760.webp 760w" sizes="(min-width: 900px) 320px, 300px" width="760" height="950" alt="Adrián" loading="lazy" decoding="async"></figure>
+ <figure class="quien-foto"><img src="assets/fotos/adrian-320.webp" srcset="assets/fotos/adrian-160.webp 160w, assets/fotos/adrian-320.webp 320w" sizes="148px" width="320" height="320" alt="Adrián" loading="lazy" decoding="async"></figure>
  <div>
  <h2 class="s-h2">Hola, soy Adrián.</h2>
  <p class="s-prosa">Soy de Argentina, y hace más de diez años que camino de manera intencional, dando lo que recibí.</p>
