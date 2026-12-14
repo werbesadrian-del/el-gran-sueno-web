@@ -37,7 +37,7 @@
  .s-sec { padding: 13vh 1.6rem; position: relative; }
  .s-sec.papel { background: var(--s-papel); }
  .s-h2 { font-family: var(--f-titulo); font-weight: 400; font-size: clamp(1.9rem, 4.6vw, 3rem); line-height: 1.14; letter-spacing: -0.012em; color: var(--s-tinta); margin: 0 0 1.6rem; text-wrap: balance; }
- .s-prosa { font-family: var(--f-texto); font-size: clamp(1.03rem, 1.7vw, 1.14rem); line-height: 1.72; color: var(--s-tinta-2); margin: 0 0 1.1rem; }
+ .s-prosa { text-wrap: pretty; font-family: var(--f-texto); font-size: clamp(1.03rem, 1.7vw, 1.14rem); line-height: 1.72; color: var(--s-tinta-2); margin: 0 0 1.1rem; }
  .s-voz { font-family: var(--f-voz); font-size-adjust: var(--f-voz-ajuste, none); font-variation-settings: var(--f-voz-var, normal); font-style: italic; font-size: clamp(1.25rem, 2.5vw, 1.5rem); line-height: 1.55; color: var(--s-vino); margin: 2rem 0 0; text-wrap: balance; }
  .s-centro { text-align: center; }
 
@@ -106,11 +106,11 @@
  .ejes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.6rem; max-width: 1080px; margin: 3rem auto 0; }
  .eje svg { width: 38px; height: 38px; color: var(--s-vino); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 1rem; }
  .eje h3 { font-family: var(--f-titulo); font-weight: 400; font-size: 1.45rem; line-height: 1.2; color: var(--s-tinta); margin: 0 0 0.7rem; }
- .eje p { font-family: var(--f-texto); font-size: 1rem; line-height: 1.7; color: var(--s-tinta-2); margin: 0; }
+ .eje p { text-wrap: pretty; font-family: var(--f-texto); font-size: 1rem; line-height: 1.7; color: var(--s-tinta-2); margin: 0; }
 
  /* QUÉ NO ES */
  .no-es { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
- .no-es li { font-family: var(--f-texto); font-size: clamp(1.03rem, 1.7vw, 1.14rem); line-height: 1.6; color: var(--s-tinta-2); padding-left: 1.6rem; position: relative; }
+ .no-es li { text-wrap: pretty; font-family: var(--f-texto); font-size: clamp(1.03rem, 1.7vw, 1.14rem); line-height: 1.6; color: var(--s-tinta-2); padding-left: 1.6rem; position: relative; }
  .no-es li::before { content: ""; position: absolute; left: 0.2rem; top: 0.72em; width: 0.8rem; height: 1.5px; background: var(--s-vino); transform: rotate(-45deg); }
  .no-es li::after { content: ""; position: absolute; left: 0.2rem; top: 0.72em; width: 0.8rem; height: 1.5px; background: var(--s-vino); transform: rotate(45deg); }
 

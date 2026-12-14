@@ -398,7 +398,7 @@ footer.egs-footer {
   transition: border-color 0.3s, background 0.3s;
 }
 .egs-footer .footer-form input:focus { outline: none; border-color: var(--gold); background: rgba(255,255,255,0.1); }
-.egs-footer .footer-form input::placeholder { color: rgba(255,255,255,0.4); }
+.egs-footer .footer-form input::placeholder { color: rgba(255,255,255,0.5); }
 .egs-footer .footer-form button {
   font-family: var(--f-texto);
   font-size: 0.85rem;
@@ -2352,6 +2352,7 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Nota bajo el formulario de suscripción del footer */
 .footer-suscri-nota {
+  text-wrap: pretty;
   font-family: var(--f-texto);
   font-size: 0.8rem;
   color: var(--ink-light);
